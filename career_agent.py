@@ -1,5 +1,6 @@
 # Coach - Career Launchpad agent
 import os
+import sys
 import streamlit as st
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -9,6 +10,9 @@ from langchain_community.vectorstores import FAISS
 from career_tools import skill_gap, build_semester_plan, search_jobs, get_occupation_skills
 
 
+# make print() show up right away in the streamlit cloud logs instead of waiting
+sys.stdout.reconfigure(line_buffering=True)
+
 # read the API KEY from the .env file
 load_dotenv()
 
@@ -17,16 +21,9 @@ try:
     for key in ["OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ONET_API_KEY"]:
         if key in st.secrets:
             os.environ[key] = st.secrets[key]
-except Exception as e:
-    st.write("could not read st.secrets:", e)
-
-# TEMPORARY check: shows the secret names (not the values) and which keys loaded
-try:
-    st.write("secret names found:", list(st.secrets.keys()))
-except Exception as e:
-    st.write("no secrets found:", e)
-for key in ["OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ONET_API_KEY"]:
-    st.write(key, "loaded:", bool(os.getenv(key)))
+except Exception:
+    # running locally without a secrets file, the .env file has the keys
+    pass
 
 # we will be using model gpt-4o-mini which is very cheap for what it does
 my_llm_model = "openai:gpt-4o-mini"
@@ -75,6 +72,9 @@ talking to: use it as their resume and ignore the sample student's resume in the
 Use your tools instead of guessing:
 - search_jobs: current job and internship postings by title and city. Call it for at
   most 2 job titles per question. Offer to search more if the student wants.
+  Adzuna looks for postings that match all the words you search, so if a search
+  for an internship finds nothing, search again with just the role (ex. "data analyst")
+  and tell the student those results are regular jobs, not internships.
 - get_occupation_skills: the skills and knowledge an occupation requires (O*NET).
 - skill_gap: compares the student's skills with a job's skills. Take the student's
   skills ONLY from their resume or the chat. Never invent them.
