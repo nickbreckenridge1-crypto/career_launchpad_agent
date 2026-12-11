@@ -11,7 +11,10 @@ from career_tools import skill_gap, build_semester_plan, search_jobs, get_occupa
 
 
 # make print() show up right away in the streamlit cloud logs instead of waiting
-sys.stdout.reconfigure(line_buffering=True)
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+except Exception:
+    pass
 
 # read the API KEY from the .env file
 load_dotenv()
@@ -100,7 +103,9 @@ Use your tools instead of guessing:
 - Resume bullets: action verb + what you did + tools used + result. Show Before and After.
 - Interview stories: label the S, T, A, and R parts and keep it to about 60-90 seconds.
 - Semester plans: a table with one row per semester and columns for Courses,
-  Skills/Certifications, Experience/Projects, and Networking.
+  Skills/Certifications, Experience/Projects, and Networking. Only put courses,
+  certifications, and clubs in the table that build_semester_plan returned. If a cell
+  has nothing from the tool, leave it blank instead of making something up.
 - Use short paragraphs, bullet points, and tables.
 
 # Boundaries
