@@ -17,8 +17,12 @@ try:
     for key in ["OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ONET_API_KEY"]:
         if key in st.secrets:
             os.environ[key] = st.secrets[key]
-except Exception:
-    pass
+except Exception as e:
+    print("could not read st.secrets:", e)
+
+# check which keys loaded (only prints True or False, never the key)
+for key in ["OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ONET_API_KEY"]:
+    print(key, "loaded:", bool(os.getenv(key)))
 
 # we will be using model gpt-4o-mini which is very cheap for what it does
 my_llm_model = "openai:gpt-4o-mini"
