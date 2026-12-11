@@ -4,7 +4,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from langchain.tools import tool
 
-# load the api keys from .env
+# read the API keys from the .env file
 load_dotenv()
 
 
@@ -22,11 +22,11 @@ def skill_gap(resume_skills: str, job_skills: str):
     print(f"    resume_skills = {resume_skills}")
     print(f"    job_skills = {job_skills}")
 
-    # clean up both lists so "SQL" and " sql" match
+    # split the skills into lists and make them lowercase so they match
     have = [s.strip().lower() for s in resume_skills.split(",") if s.strip()]
     need = [s.strip().lower() for s in job_skills.split(",") if s.strip()]
 
-    # empty list -> send back a message instead of crashing
+    # if a list is empty we tell the agent instead of crashing
     if len(have) == 0 or len(need) == 0:
         result = "Error: both resume_skills and job_skills need at least one skill."
         print(f"<<< skill_gap returned:\n{result}")
@@ -35,7 +35,7 @@ def skill_gap(resume_skills: str, job_skills: str):
     matched = []
     missing = []
     for skill in need:
-        # partial match so "communication" counts for "stakeholder communication"
+        # count it as a match if one skill is inside the other
         found = False
         for h in have:
             if skill in h or h in skill:
@@ -66,7 +66,7 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
     print(f"    missing_skills = {missing_skills}")
     print(f"    semesters_left = {semesters_left}")
 
-    # keep it 1-8 semesters (0 would break the % below)
+    # make sure semesters_left is between 1 and 8
     if semesters_left < 1 or semesters_left > 8:
         result = "Error: semesters_left must be between 1 and 8. Ask the student how many semesters they have left."
         print(f"<<< build_semester_plan returned:\n{result}")
@@ -81,7 +81,7 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
 
     skills = [s.strip().lower() for s in missing_skills.split(",") if s.strip()]
 
-    # grab every catalog row that teaches a missing skill
+    # find the rows in the catalog that teach the missing skills
     rows = []
     for skill in skills:
         hits = catalog[catalog["skills"].str.contains(skill, regex=False)]
@@ -94,9 +94,9 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
         print(f"<<< build_semester_plan returned:\n{result}")
         return result
 
-    # no repeats, easier stuff first
+    # remove duplicates and put the easier items first
     plan = pd.DataFrame(rows).drop_duplicates(subset="item").sort_values("level")
-    # rotate through the semesters 1, 2, 3, 1, 2, 3...
+    # give each item a semester
     plan["semester"] = [f"Semester {i % semesters_left + 1}" for i in range(len(plan))]
     plan = plan.sort_values("semester")
     result = plan[["semester", "type", "item", "skill"]].to_string(index=False)
@@ -125,21 +125,21 @@ def search_jobs(job_title: str, city: str = ""):
         "app_key": os.getenv("ADZUNA_APP_KEY"),
         "what": job_title,
         "where": city,
-        # 5 is plenty and keeps it short for the model
+        # we only need 5 jobs
         "results_per_page": 5,
     }
 
     try:
-        # call adzuna
+        # call the Adzuna API
         response = requests.get(url, params=params, timeout=15)
 
-        # only show the status code (ex. 429), the full error has the url with our api key in it
+        # if the call didn't work we only return the status code because the full error shows our API key
         if response.status_code != 200:
             result = f"Job search error: Adzuna returned status {response.status_code}. Try again in a minute."
             print(f"<<< search_jobs returned:\n{result}")
             return result
 
-        # json -> dictionary
+        # turn the response into a dictionary
         results = response.json()["results"]
 
         if not results:
@@ -147,7 +147,7 @@ def search_jobs(job_title: str, city: str = ""):
             print(f"<<< search_jobs returned:\n{result}")
             return result
 
-        # only keep what the student needs
+        # only keep the fields we need
         rows = []
         for job in results:
             rows.append({
@@ -160,7 +160,7 @@ def search_jobs(job_title: str, city: str = ""):
                 "link": job["redirect_url"],
             })
         result = pd.DataFrame(rows).to_string(index=False)
-    # if the call fails tell the model instead of crashing (no error text, it can have the key)
+    # if something goes wrong we tell the agent instead of crashing
     except Exception:
         result = "Job search error: could not reach the job search API."
 
@@ -177,7 +177,7 @@ def get_occupation_skills(occupation: str):
     knowledge areas. Use the result as the job_skills for skill_gap.
     occupation: an occupation name, ex. "management analyst" or "data scientist"
     Do NOT use this tool if the student already gave you a job description with the
-    skills listed; use those skills instead.
+    skills listed. Use those skills instead.
     """
     print("\n>>> TOOL CALLED: get_occupation_skills")
     print(f"    occupation = {occupation}")
@@ -186,7 +186,7 @@ def get_occupation_skills(occupation: str):
     headers = {"X-API-Key": os.getenv("ONET_API_KEY")}
 
     try:
-        # 1st call: find the occupation code (ex. 15-2051.00)
+        # first find the code for the occupation
         search = requests.get(f"{base_url}/online/search", params={"keyword": occupation},
                               headers=headers, timeout=15)
         search.raise_for_status()
@@ -194,7 +194,7 @@ def get_occupation_skills(occupation: str):
         code = first_match["code"]
         title = first_match["title"]
 
-        # 2nd call: get the skills + knowledge for that code
+        # then use the code to get the skills and knowledge
         skills = requests.get(f"{base_url}/online/occupations/{code}/summary/skills",
                               headers=headers, timeout=15).json()
         knowledge = requests.get(f"{base_url}/online/occupations/{code}/summary/knowledge",

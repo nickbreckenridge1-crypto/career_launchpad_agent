@@ -13,13 +13,13 @@ from langchain_community.vectorstores import FAISS
 
 load_dotenv()
 
-# --- Config ---
+# Config
 PDF_FOLDER = "rag_files"
 FAISS_INDEX_PATH = "faiss_index"
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")  # set this in your .env file
 
-# --- Step 1: Load PDFs ---
-# pdfs in rag_files: course descriptions, STAR guide, sample resume
+# Step 1: Load PDFs
+# load every pdf in the rag_files folder
 print("Loading PDFs...")
 documents = []
 for filename in os.listdir(PDF_FOLDER):
@@ -32,12 +32,12 @@ for filename in os.listdir(PDF_FOLDER):
 
 print(f"Total pages loaded: {len(documents)}")
 
-# --- Step 2: Split into chunks ---
+# Step 2: Split into chunks
 print("\nSplitting into chunks...")
 text_splitter = RecursiveCharacterTextSplitter(
-    # 500 keeps a whole course or resume job in one chunk, 150 was cutting them off mid sentence
+    # we use 500 so a whole course description or resume job fits in one chunk
     chunk_size=500,
-    # small overlap so nothing gets lost between chunks
+    # overlap so we don't lose words between chunks
     chunk_overlap=50,
 )
 chunks = text_splitter.split_documents(documents)
@@ -50,11 +50,11 @@ for i, chunk in enumerate(chunks):
     print(f"Source: {chunk.metadata['source']}, Page: {chunk.metadata['page']}")
     print(chunk.page_content)
 
-# --- Step 3: Create embeddings and build FAISS index ---
+# Step 3: Create embeddings and build FAISS index
 print("\nCreating embeddings and building FAISS index...")
 embeddings = OpenAIEmbeddings(openai_api_key=OPENAI_API_KEY)
 vectorstore = FAISS.from_documents(chunks, embeddings)
 
-# --- Step 4: Save the faiss file ---
+# Step 4: Save the faiss file
 vectorstore.save_local(FAISS_INDEX_PATH)
 print(f"\nDone! FAISS index saved to: '{FAISS_INDEX_PATH}/'")

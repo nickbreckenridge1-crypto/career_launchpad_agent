@@ -56,7 +56,7 @@ talking to: use it as their resume and ignore the sample student's resume in the
 # Tools
 Use your tools instead of guessing:
 - search_jobs: current job and internship postings by title and city. Call it for at
-  most 2 job titles per question; offer to search more if the student wants.
+  most 2 job titles per question. Offer to search more if the student wants.
 - get_occupation_skills: the skills and knowledge an occupation requires (O*NET).
 - skill_gap: compares the student's skills with a job's skills. Take the student's
   skills ONLY from their resume or the chat. Never invent them.
@@ -91,7 +91,7 @@ Use your tools instead of guessing:
 - Never promise a student they will get a specific job or offer.
 """
 
-# load the index we made in build_faiss_index.py
+# load the FAISS index we made in build_faiss_index.py
 embeddings = OpenAIEmbeddings()
 vectorstore = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
 
@@ -111,17 +111,17 @@ def ask_coach(chat_history, user_prompt, resume_text=""):
     if there is one) to the question, get the agent's response, and save the
     question and response to the chat history.
     """
-    # rag: get the 3 closest chunks
-    # 3 chunks is ~1,500 characters, enough for a course or resume section without extra junk
+    # find the 3 chunks that are most similar to the question
+    # 3 is usually enough to cover one course or one part of the resume
     docs = vectorstore.similarity_search(user_prompt, k=3)
     context = "\n\n".join([doc.page_content for doc in docs])
     augmented_prompt = f"Use this context to help answer: \n\n{context}\n\nQuestion:{user_prompt}"
 
-    # add the uploaded resume if there is one
+    # add the uploaded resume to the prompt if the student uploaded one
     if resume_text:
         augmented_prompt = f"Student's uploaded resume:\n{resume_text}\n\n" + augmented_prompt
 
-    # print the question + chunks so we can see what rag found
+    # print the question and the chunks in the terminal
     print("\n" + "=" * 70)
     print(f"QUESTION: {user_prompt}")
     print(f"UPLOADED RESUME ATTACHED: {'yes' if resume_text else 'no'}")
@@ -134,7 +134,7 @@ def ask_coach(chat_history, user_prompt, resume_text=""):
     print(f"\nFINAL ANSWER:\n{assistant_message}")
     print("=" * 70)
 
-    # only save the plain question to memory, not the chunks
+    # only save the question to the chat history, not the chunks
     chat_history.append({"role": "user", "content": user_prompt})
     chat_history.append({"role": "assistant", "content": assistant_message})
 
