@@ -111,10 +111,8 @@ def ask_coach(chat_history, user_prompt, resume_text=""):
     if there is one) to the question, get the agent's response, and save the
     question and response to the chat history.
     """
-    # RAG: find the 3 chunks most similar to the question.
-    # k=3 because our chunks are ~500 characters: 3 chunks (~1,500 characters) is usually
-    # enough to cover one course, one resume section, or one STAR step, without filling
-    # the prompt with unrelated text that could confuse the model.
+    # RAG: find the 3 chunks most similar to the question
+    # k=3 (~1,500 characters) covers one course or resume section without adding unrelated text
     docs = vectorstore.similarity_search(user_prompt, k=3)
     context = "\n\n".join([doc.page_content for doc in docs])
     augmented_prompt = f"Use this context to help answer: \n\n{context}\n\nQuestion:{user_prompt}"

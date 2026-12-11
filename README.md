@@ -32,7 +32,7 @@ Built for BSAN 400 with LangChain (`create_agent`), OpenAI `gpt-4o-mini`, FAISS,
 ## RAG settings and why
 
 - **chunk_size = 500, chunk_overlap = 50** (`build_faiss_index.py`): 500 characters keeps one course
-  description, one resume job, or one STAR step together in a chunk. The class default of 150
+  description, one resume job, or one STAR step together in a chunk. Smaller chunks (150)
   split them mid-sentence. The 50-character overlap keeps ideas that fall on a chunk edge.
 - **k = 3** (`career_agent.py`, `ask_coach`): 3 chunks (about 1,500 characters) usually cover one
   course or resume section without filling the prompt with unrelated text.

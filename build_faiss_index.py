@@ -19,7 +19,7 @@ FAISS_INDEX_PATH = "faiss_index"
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")  # set this in your .env file
 
 # --- Step 1: Load PDFs ---
-# put the resume, course descriptions, STAR guide and job descriptions in rag_files/
+# rag_files/ holds the course descriptions, STAR guide, and sample student resume
 print("Loading PDFs...")
 documents = []
 for filename in os.listdir(PDF_FOLDER):
@@ -35,13 +35,10 @@ print(f"Total pages loaded: {len(documents)}")
 # --- Step 2: Split into chunks ---
 print("\nSplitting into chunks...")
 text_splitter = RecursiveCharacterTextSplitter(
-    # 500 characters = ~125 tokens = 80-100 words. Bigger than the class example (150)
-    # because 150 characters is about one sentence, which split course descriptions and
-    # resume jobs into pieces that made no sense alone. 500 keeps one course description,
-    # one resume job, or one STAR step together in a single chunk.
+    # 500 characters (~80-100 words) keeps one course description, resume job,
+    # or STAR step together in one chunk; smaller chunks cut them mid-sentence
     chunk_size=500,
-    # 50 characters (~10%) of overlap so a sentence cut at the edge of one chunk
-    # also appears at the start of the next one and no idea is lost
+    # ~10% overlap so text cut at the edge of one chunk also starts the next one
     chunk_overlap=50,
 )
 chunks = text_splitter.split_documents(documents)
