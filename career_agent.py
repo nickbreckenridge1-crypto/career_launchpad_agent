@@ -1,4 +1,6 @@
 # Coach - Career Launchpad agent
+import os
+import streamlit as st
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
@@ -9,6 +11,14 @@ from career_tools import skill_gap, build_semester_plan, search_jobs, get_occupa
 
 # read the API KEY from the .env file
 load_dotenv()
+
+# streamlit cloud doesn't have our .env file so we get the keys from st.secrets instead
+try:
+    for key in ["OPENAI_API_KEY", "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ONET_API_KEY"]:
+        if key in st.secrets:
+            os.environ[key] = st.secrets[key]
+except Exception:
+    pass
 
 # we will be using model gpt-4o-mini which is very cheap for what it does
 my_llm_model = "openai:gpt-4o-mini"
