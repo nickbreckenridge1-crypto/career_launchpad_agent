@@ -4,7 +4,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from langchain.tools import tool
 
-# read the API keys (Adzuna, O*NET) from the .env file
+# load the api keys from .env
 load_dotenv()
 
 
@@ -22,12 +22,11 @@ def skill_gap(resume_skills: str, job_skills: str):
     print(f"    resume_skills = {resume_skills}")
     print(f"    job_skills = {job_skills}")
 
-    # split the text into lists, remove extra spaces, and make everything lowercase
-    # so "SQL" and " sql" count as the same skill
+    # clean up both lists so "SQL" and " sql" match
     have = [s.strip().lower() for s in resume_skills.split(",") if s.strip()]
     need = [s.strip().lower() for s in job_skills.split(",") if s.strip()]
 
-    # bad input: tell the LLM what is wrong instead of crashing
+    # empty list -> send back a message instead of crashing
     if len(have) == 0 or len(need) == 0:
         result = "Error: both resume_skills and job_skills need at least one skill."
         print(f"<<< skill_gap returned:\n{result}")
@@ -36,8 +35,7 @@ def skill_gap(resume_skills: str, job_skills: str):
     matched = []
     missing = []
     for skill in need:
-        # count it as a match if either skill contains the other,
-        # ex. "communication" matches "stakeholder communication"
+        # partial match so "communication" counts for "stakeholder communication"
         found = False
         for h in have:
             if skill in h or h in skill:
@@ -68,7 +66,7 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
     print(f"    missing_skills = {missing_skills}")
     print(f"    semesters_left = {semesters_left}")
 
-    # bad input: semesters_left must be between 1 and 8 (also avoids dividing by 0 below)
+    # keep it 1-8 semesters (0 would break the % below)
     if semesters_left < 1 or semesters_left > 8:
         result = "Error: semesters_left must be between 1 and 8. Ask the student how many semesters they have left."
         print(f"<<< build_semester_plan returned:\n{result}")
@@ -83,7 +81,7 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
 
     skills = [s.strip().lower() for s in missing_skills.split(",") if s.strip()]
 
-    # find every catalog row that teaches one of the missing skills
+    # grab every catalog row that teaches a missing skill
     rows = []
     for skill in skills:
         hits = catalog[catalog["skills"].str.contains(skill, regex=False)]
@@ -96,9 +94,9 @@ def build_semester_plan(missing_skills: str, semesters_left: int = 4):
         print(f"<<< build_semester_plan returned:\n{result}")
         return result
 
-    # remove repeats and put beginner items first so the plan builds up in difficulty
+    # no repeats, easier stuff first
     plan = pd.DataFrame(rows).drop_duplicates(subset="item").sort_values("level")
-    # spread the items across the semesters: 1, 2, 3, 1, 2, 3...
+    # rotate through the semesters 1, 2, 3, 1, 2, 3...
     plan["semester"] = [f"Semester {i % semesters_left + 1}" for i in range(len(plan))]
     plan = plan.sort_values("semester")
     result = plan[["semester", "type", "item", "skill"]].to_string(index=False)
@@ -127,22 +125,21 @@ def search_jobs(job_title: str, city: str = ""):
         "app_key": os.getenv("ADZUNA_APP_KEY"),
         "what": job_title,
         "where": city,
-        # 5 postings is enough for the student and keeps the text the LLM reads short
+        # 5 is plenty and keeps it short for the model
         "results_per_page": 5,
     }
 
     try:
-        # call the Adzuna API
+        # call adzuna
         response = requests.get(url, params=params, timeout=15)
 
-        # if Adzuna answers with an error (ex. 429 = too many requests), only report the
-        # status code. The full error text includes the URL, which contains our API key.
+        # only show the status code (ex. 429), the full error has the url with our api key in it
         if response.status_code != 200:
             result = f"Job search error: Adzuna returned status {response.status_code}. Try again in a minute."
             print(f"<<< search_jobs returned:\n{result}")
             return result
 
-        # turn the answer into a Python dictionary
+        # json -> dictionary
         results = response.json()["results"]
 
         if not results:
@@ -150,7 +147,7 @@ def search_jobs(job_title: str, city: str = ""):
             print(f"<<< search_jobs returned:\n{result}")
             return result
 
-        # keep only the fields the student needs
+        # only keep what the student needs
         rows = []
         for job in results:
             rows.append({
@@ -163,8 +160,7 @@ def search_jobs(job_title: str, city: str = ""):
                 "link": job["redirect_url"],
             })
         result = pd.DataFrame(rows).to_string(index=False)
-    # if the API call fails this will tell the LLM but the Agent will not break.
-    # We don't include the error text here because it can contain the URL with our API key.
+    # if the call fails tell the model instead of crashing (no error text, it can have the key)
     except Exception:
         result = "Job search error: could not reach the job search API."
 
@@ -190,7 +186,7 @@ def get_occupation_skills(occupation: str):
     headers = {"X-API-Key": os.getenv("ONET_API_KEY")}
 
     try:
-        # Step 1: search for the occupation to get its O*NET code, ex. 15-2051.00
+        # 1st call: find the occupation code (ex. 15-2051.00)
         search = requests.get(f"{base_url}/online/search", params={"keyword": occupation},
                               headers=headers, timeout=15)
         search.raise_for_status()
@@ -198,7 +194,7 @@ def get_occupation_skills(occupation: str):
         code = first_match["code"]
         title = first_match["title"]
 
-        # Step 2: use the code to get the occupation's skills and knowledge
+        # 2nd call: get the skills + knowledge for that code
         skills = requests.get(f"{base_url}/online/occupations/{code}/summary/skills",
                               headers=headers, timeout=15).json()
         knowledge = requests.get(f"{base_url}/online/occupations/{code}/summary/knowledge",

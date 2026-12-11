@@ -91,7 +91,7 @@ Use your tools instead of guessing:
 - Never promise a student they will get a specific job or offer.
 """
 
-# load the FAISS index made by build_faiss_index.py
+# load the index we made in build_faiss_index.py
 embeddings = OpenAIEmbeddings()
 vectorstore = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
 
@@ -111,17 +111,17 @@ def ask_coach(chat_history, user_prompt, resume_text=""):
     if there is one) to the question, get the agent's response, and save the
     question and response to the chat history.
     """
-    # RAG: find the 3 chunks most similar to the question
-    # k=3 (~1,500 characters) covers one course or resume section without adding unrelated text
+    # rag: get the 3 closest chunks
+    # 3 chunks is ~1,500 characters, enough for a course or resume section without extra junk
     docs = vectorstore.similarity_search(user_prompt, k=3)
     context = "\n\n".join([doc.page_content for doc in docs])
     augmented_prompt = f"Use this context to help answer: \n\n{context}\n\nQuestion:{user_prompt}"
 
-    # if the student uploaded a resume in the app, add it to the prompt too
+    # add the uploaded resume if there is one
     if resume_text:
         augmented_prompt = f"Student's uploaded resume:\n{resume_text}\n\n" + augmented_prompt
 
-    # terminal output: show the question and exactly which chunks were retrieved
+    # print the question + chunks so we can see what rag found
     print("\n" + "=" * 70)
     print(f"QUESTION: {user_prompt}")
     print(f"UPLOADED RESUME ATTACHED: {'yes' if resume_text else 'no'}")
@@ -134,7 +134,7 @@ def ask_coach(chat_history, user_prompt, resume_text=""):
     print(f"\nFINAL ANSWER:\n{assistant_message}")
     print("=" * 70)
 
-    # save only the plain question (not the context) to short-term memory
+    # only save the plain question to memory, not the chunks
     chat_history.append({"role": "user", "content": user_prompt})
     chat_history.append({"role": "assistant", "content": assistant_message})
 
