@@ -1,0 +1,15 @@
+# secrets: API keys must never be in the repo
+.env
+.streamlit/secrets.toml
+
+# virtual environment and Python caches
+.venv/
+venv/
+__pycache__/
+
+# editor and Mac system files
+.idea/
+.DS_Store
+
+# local backups (not part of the app)
+_backup/

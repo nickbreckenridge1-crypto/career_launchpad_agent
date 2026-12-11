@@ -1,0 +1,34 @@
+name,type,skills,level
+BSAN 202 Statistics,Course,statistics;probability;hypothesis testing;regression;correlation;statistical process control,1
+BSAN 230 Intro to Business Analytics and IS Professions,Course,career planning;professional networking;industry certifications;ethics,1
+BUS 215 Applied Excel for Data-Driven Decision Making,Course,excel;pivot tables;spreadsheets;data visualization;automation;predictive modeling,1
+BSAN 310 Introduction to Business Analytics,Course,data modeling;data cleaning;data preparation;data privacy;cybersecurity;performance metrics,1
+SCM 310 Management Science and Operations Management,Course,decision making under uncertainty;resource allocation;operations management;optimization,1
+IST 328 Database Management Systems,Course,sql;relational databases;data modeling;data cleaning;data warehousing,2
+BSAN 340 Foundations in Business Analytics,Course,data manipulation;data visualization;statistics;big data;reporting,2
+BSAN 405 Advanced Business Analytics,Course,data transformation;predictive modeling;advanced modeling;machine learning;data exploration,3
+BSAN 400 Special Topics in Business Analytics,Course,emerging analytics topics,3
+BSAN 416 Modeling and Optimization of Business Decisions,Course,optimization;quantitative modeling;pricing strategy;resource allocation;production planning,3
+BSAN 417 Introduction to Statistical Modeling,Course,statistics;statistical modeling;regression;data analysis,2
+BSAN 419 Modeling and Risk Analysis,Course,risk analysis;risk modeling;simulation;quantitative modeling,3
+BSAN 420 Data Visualization in Business,Course,data visualization;tableau;power bi;dashboards;storytelling;communication,2
+BSAN 480 Business Analytics Practicum,Course,real-world data;case analysis;project work;stakeholder communication;business strategy,3
+BSAN 500 Individual Research in Business Analytics,Course,independent research;research methods,3
+IST 335 System Analysis and Design,Course,systems analysis;requirements gathering;system design;software development life cycle,2
+IST 403 Business Data Networks,Course,networking;network protocols;lan;wan;internet architecture,2
+IST 404 Managing Enterprise Systems,Course,erp;sap;business process integration;enterprise systems,2
+IST 435 Information Security and Assurance,Course,cybersecurity;information security;risk management;identity and access management;compliance,3
+IST 450 Fundamentals of Software Development,Course,programming;software development;python;problem solving;teamwork,2
+SCM 412 Managing Large Projects,Course,project management;agile;leadership;teamwork,3
+SCM 461 Supply Chain Analytics,Course,supply chain;python;r;optimization;data collection,3
+Analytics / data science student club,Club,python;sql;r;data visualization;teamwork;networking,1
+Case competition team,Club,presentation;problem solving;teamwork;storytelling;business strategy,2
+Toastmasters or public speaking club,Club,public speaking;presentation;communication,1
+Google Data Analytics Certificate,Certification,sql;tableau;r;spreadsheets;data cleaning;data visualization,1
+Microsoft Power BI Data Analyst (PL-300),Certification,power bi;dax;data modeling;dashboards,2
+Tableau Desktop Specialist,Certification,tableau;data visualization;dashboards,2
+Microsoft Excel Expert (MO-211),Certification,excel;spreadsheets;pivot tables;automation,1
+Certified Associate in Project Management (CAPM),Certification,project management;agile,3
+AWS Certified Cloud Practitioner,Certification,cloud;aws,2
+Microsoft Azure Data Fundamentals (DP-900),Certification,cloud;azure;relational databases;data warehousing,2
+Personal portfolio project (Kaggle dataset + dashboard),Project,python;sql;tableau;data visualization;storytelling,2
